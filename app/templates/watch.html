@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facebook Watch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .watch-content {
+            margin-top: 76px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 20px;
+        }
+
+        .video-card {
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .video-header {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            gap: 10px;
+        }
+
+        .profile-image {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .video-info {
+            flex: 1;
+        }
+
+        .video-author {
+            font-weight: 600;
+            color: #050505;
+            margin-bottom: 4px;
+        }
+
+        .video-time {
+            font-size: 12px;
+            color: #65676B;
+        }
+
+        .video-description {
+            padding: 0 12px 12px;
+            color: #050505;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            background: #000;
+        }
+
+        .video-player {
+            width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+        }
+
+        .video-actions {
+            display: flex;
+            padding: 12px;
+            border-top: 1px solid #CED0D4;
+        }
+
+        .action-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 6px;
+            border: none;
+            background: none;
+            color: #65676B;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .action-btn:hover {
+            background: #F0F2F5;
+        }
+
+        .video-stats {
+            padding: 8px 12px;
+            border-bottom: 1px solid #CED0D4;
+            color: #65676B;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .no-videos {
+            text-align: center;
+            padding: 40px;
+            color: #65676B;
+            background: white;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .upload-video-btn {
+            display: block;
+            margin: 0 auto 20px;
+            padding: 8px 16px;
+            background: #1877F2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .upload-video-btn:hover {
+            background: #166FE5;
+        }
+
+        /* Modal styles */
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgb(0,0,0);
+            background-color: rgba(0,0,0,0.4);
+            display: none;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #050505;
+        }
+
+        .close {
+            color: #aaa;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .file-upload-container {
+            margin-bottom: 16px;
+        }
+
+        .file-info {
+            font-size: 14px;
+            color: #65676B;
+            margin-top: 8px;
+        }
+
+        #uploadProgress {
+            display: none;
+            margin-bottom: 16px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #E4E6EB;
+            border-radius: 2px;
+        }
+
+        .progress {
+            height: 100%;
+            background: #1877F2;
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            font-size: 14px;
+            color: #65676B;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <a href="{{ url_for('main.home') }}" class="logo">
+                <i class="fab fa-facebook"></i>
+            </a>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search videos">
+            </div>
+        </div>
+        <div class="navbar-center">
+            <a href="{{ url_for('main.home') }}" class="nav-tab">
+                <i class="fas fa-home"></i>
+            </a>
+            <a href="{{ url_for('main.watch') }}" class="nav-tab active">
+                <i class="fas fa-tv"></i>
+            </a>
+            <a href="{{ url_for('main.marketplace') }}" class="nav-tab">
+                <i class="fas fa-store"></i>
+            </a>
+            <a href="{{ url_for('main.groups') }}" class="nav-tab">
+                <i class="fas fa-users"></i>
+            </a>
+            <a href="{{ url_for('main.gaming') }}" class="nav-tab">
+                <i class="fas fa-gamepad"></i>
+            </a>
+        </div>
+        <div class="navbar-right">
+            <div class="nav-icon">
+                <i class="fas fa-th-large"></i>
+            </div>
+            <div class="nav-icon">
+                <i class="fab fa-facebook-messenger"></i>
+            </div>
+            <div class="nav-icon">
+                <i class="fas fa-bell"></i>
+            </div>
+            <a href="{{ url_for('main.profile') }}" class="nav-icon">
+                <i class="fas fa-user-circle"></i>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="watch-content">
+        <button class="upload-video-btn" onclick="openUploadModal()">
+            <i class="fas fa-plus"></i> Upload Video
+        </button>
+
+        {% if videos %}
+            {% for video in videos %}
+            <div class="video-card">
+                <div class="video-header">
+                    <img src="{{ url_for('static', filename='profile_pics/' + video.author.profile_image) if video.author.profile_image else url_for('static', filename='images/default-avatar.png') }}" 
+                         alt="Profile" 
+                         class="profile-image">
+                    <div class="video-info">
+                        <div class="video-author">{{ video.author.firstname }} {{ video.author.lastname }}</div>
+                        <div class="video-time">{{ video.created_at.strftime('%B %d at %I:%M %p') }}</div>
+                    </div>
+                </div>
+                {% if video.description %}
+                <div class="video-description">
+                    {{ video.description }}
+                </div>
+                {% endif %}
+                <div class="video-container">
+                    <video class="video-player" loop muted preload="metadata" data-video-id="{{ video.id }}">
+                        <source src="{{ url_for('static', filename='post_media/' + video.media_url) }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+                <div class="video-stats">
+                    <span>{{ video.views|default(0, true) }} views</span>
+                    <span>{{ video.likes|default(0, true) }} likes</span>
+                </div>
+                <div class="video-actions">
+                    <button class="action-btn {% if video.id in liked_videos %}liked{% endif %}" onclick="likeVideo('{{ video.id }}')">
+                        <i class="{% if video.id in liked_videos %}fas{% else %}far{% endif %} fa-thumbs-up"></i>
+                        <span>Like</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="far fa-comment"></i>
+                        <span>Comment</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-share"></i>
+                        <span>Share</span>
+                    </button>
+                </div>
+                <script>
+                    document.currentScript.previousElementSibling.previousElementSibling.previousElementSibling.querySelector('video').addEventListener('play', function() {
+                        if (!this.hasViewBeenCounted) {
+                            const videoId = this.dataset.videoId;
+                            fetch(`/watch/view/${videoId}`, {
+                                method: 'POST'
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    const statsElement = this.closest('.video-card').querySelector('.video-stats span:first-child');
+                                    statsElement.textContent = `${data.views} views`;
+                                }
+                            });
+                            this.hasViewBeenCounted = true;
+                        }
+                    });
+                </script>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-videos">
+                <i class="fas fa-video fa-3x" style="margin-bottom: 16px; color: #1877F2;"></i>
+                <h2>No videos yet</h2>
+                <p>Videos that you upload or share will appear here</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Upload Video Modal -->
+    <div id="uploadModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Upload Video</h3>
+                <span class="close" onclick="closeUploadModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="uploadVideoForm" action="{{ url_for('main.upload_video') }}" method="POST" enctype="multipart/form-data">
+                    <textarea name="description" placeholder="Say something about your video..." style="width: 100%; min-height: 100px; margin-bottom: 16px; padding: 8px;"></textarea>
+                    <div class="file-upload-container">
+                        <input type="file" name="video" accept="video/*" required style="margin-bottom: 16px;" onchange="handleFileSelect(event)">
+                        <div id="videoPreview" style="display: none; margin-bottom: 16px;">
+                            <video id="previewPlayer" style="max-width: 100%; margin-bottom: 8px;" controls></video>
+                            <div class="file-info" style="font-size: 14px; color: #65676B;"></div>
+                        </div>
+                    </div>
+                    <div id="uploadProgress" style="display: none; margin-bottom: 16px;">
+                        <div class="progress-bar" style="width: 100%; height: 4px; background: #E4E6EB; border-radius: 2px;">
+                            <div class="progress" style="width: 0%; height: 100%; background: #1877F2; border-radius: 2px; transition: width 0.3s;"></div>
+                        </div>
+                        <div class="progress-text" style="font-size: 14px; color: #65676B; margin-top: 8px;">Uploading: 0%</div>
+                    </div>
+                    <button type="submit" id="uploadButton" class="upload-video-btn" style="width: 100%;">Upload Video</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Intersection Observer for auto-play/pause
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.5
+        };
+
+        const videoObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.play();
+                } else {
+                    entry.target.pause();
+                }
+            });
+        }, observerOptions);
+
+        // Observe all videos
+        document.querySelectorAll('.video-player').forEach(video => {
+            videoObserver.observe(video);
+            
+            // Add click to play/pause
+            video.addEventListener('click', function() {
+                if (this.paused) {
+                    this.play();
+                } else {
+                    this.pause();
+                }
+            });
+        });
+
+        // Modal functions
+        function openUploadModal() {
+            document.getElementById('uploadModal').style.display = 'block';
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').style.display = 'none';
+            document.getElementById('uploadVideoForm').reset();
+            document.getElementById('videoPreview').style.display = 'none';
+            document.getElementById('uploadProgress').style.display = 'none';
+            document.querySelector('.progress').style.width = '0%';
+            document.querySelector('.progress-text').textContent = 'Uploading: 0%';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('uploadModal');
+            if (event.target == modal) {
+                closeUploadModal();
+            }
+        }
+
+        // Handle file selection
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const videoPreview = document.getElementById('videoPreview');
+                const previewPlayer = document.getElementById('previewPlayer');
+                const fileInfo = document.querySelector('.file-info');
+
+                // Create object URL for preview
+                const objectUrl = URL.createObjectURL(file);
+                previewPlayer.src = objectUrl;
+
+                // Show file info
+                const fileSize = (file.size / (1024 * 1024)).toFixed(2); // Convert to MB
+                fileInfo.textContent = `${file.name} (${fileSize} MB)`;
+
+                // Show preview
+                videoPreview.style.display = 'block';
+
+                // Clean up object URL when video loads
+                previewPlayer.onload = function() {
+                    URL.revokeObjectURL(objectUrl);
+                }
+            }
+        }
+
+        // Handle video upload
+        document.getElementById('uploadVideoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const uploadButton = document.getElementById('uploadButton');
+            const uploadProgress = document.getElementById('uploadProgress');
+            const progressBar = document.querySelector('.progress');
+            const progressText = document.querySelector('.progress-text');
+            
+            uploadButton.disabled = true;
+            uploadButton.textContent = 'Uploading...';
+            uploadProgress.style.display = 'block';
+
+            const formData = new FormData(this);
+            
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', this.action, true);
+
+            xhr.upload.onprogress = function(e) {
+                if (e.lengthComputable) {
+                    const percentComplete = (e.loaded / e.total) * 100;
+                    progressBar.style.width = percentComplete + '%';
+                    progressText.textContent = `Uploading: ${Math.round(percentComplete)}%`;
+                }
+            };
+
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    const response = JSON.parse(xhr.responseText);
+                    if (response.success) {
+                        closeUploadModal();
+                        window.location.reload();
+                    } else {
+                        alert(response.error || 'Error uploading video');
+                        uploadButton.disabled = false;
+                        uploadButton.textContent = 'Upload Video';
+                    }
+                } else {
+                    alert('Error uploading video');
+                    uploadButton.disabled = false;
+                    uploadButton.textContent = 'Upload Video';
+                }
+                uploadProgress.style.display = 'none';
+            };
+
+            xhr.onerror = function() {
+                alert('Error uploading video');
+                uploadButton.disabled = false;
+                uploadButton.textContent = 'Upload Video';
+                uploadProgress.style.display = 'none';
+            };
+
+            xhr.send(formData);
+        });
+
+        // Like video function
+        function likeVideo(videoId) {
+            fetch(`/watch/like/${videoId}`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error liking video');
+            });
+        }
+    </script>
+</body>
+</html>

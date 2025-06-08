@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facebook Groups</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .groups-content {
+            margin-top: 76px;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 20px;
+        }
+
+        .create-group {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .create-group-btn {
+            background: #1877F2;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .create-group-btn:hover {
+            background: #166FE5;
+        }
+
+        .groups-feed {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .group-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .group-cover {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .group-info {
+            padding: 16px;
+        }
+
+        .group-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .group-description {
+            color: #65676B;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .group-stats {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: #65676B;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .join-group-btn {
+            width: 100%;
+            padding: 8px;
+            background: #E4E6EB;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .join-group-btn:hover {
+            background: #D8DADF;
+        }
+
+        .no-groups {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <a href="{{ url_for('main.home') }}" class="logo">
+                <i class="fab fa-facebook"></i>
+            </a>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search groups">
+            </div>
+        </div>
+        <div class="navbar-center">
+            <a href="{{ url_for('main.home') }}" class="nav-tab">
+                <i class="fas fa-home"></i>
+            </a>
+            <a href="{{ url_for('main.watch') }}" class="nav-tab">
+                <i class="fas fa-tv"></i>
+            </a>
+            <a href="{{ url_for('main.marketplace') }}" class="nav-tab">
+                <i class="fas fa-store"></i>
+            </a>
+            <a href="{{ url_for('main.groups') }}" class="nav-tab active">
+                <i class="fas fa-users"></i>
+            </a>
+            <a href="{{ url_for('main.gaming') }}" class="nav-tab">
+                <i class="fas fa-gamepad"></i>
+            </a>
+        </div>
+        <div class="navbar-right">
+            <div class="nav-icon">
+                <i class="fas fa-th-large"></i>
+            </div>
+            <div class="nav-icon">
+                <i class="fab fa-facebook-messenger"></i>
+            </div>
+            <div class="nav-icon">
+                <i class="fas fa-bell"></i>
+            </div>
+            <a href="{{ url_for('main.profile') }}" class="nav-icon">
+                <i class="fas fa-user-circle"></i>
+            </a>
+        </div>
+    </nav>
+
+    <div class="groups-content">
+        <div class="create-group">
+            <button class="create-group-btn" onclick="openCreateGroupModal()">
+                <i class="fas fa-plus"></i> Create New Group
+            </button>
+        </div>
+
+        <div class="groups-feed">
+            {% if groups %}
+                {% for group in groups %}
+                <div class="group-card">
+                    <img src="{{ group.cover_image }}" alt="Group cover" class="group-cover">
+                    <div class="group-info">
+                        <div class="group-name">{{ group.name }}</div>
+                        <div class="group-description">{{ group.description }}</div>
+                        <div class="group-stats">
+                            <span><i class="fas fa-users"></i> {{ group.members_count }} members</span>
+                            <span><i class="fas fa-newspaper"></i> {{ group.posts_count }} posts</span>
+                        </div>
+                        <button class="join-group-btn">
+                            <i class="fas fa-user-plus"></i> Join Group
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-groups">
+                    <i class="fas fa-users fa-3x" style="margin-bottom: 16px; color: #1877F2;"></i>
+                    <h2>No Groups Yet</h2>
+                    <p>Create or join groups to connect with people who share your interests.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function openCreateGroupModal() {
+            alert('Create group feature coming soon!');
+        }
+    </script>
+</body>
+</html>

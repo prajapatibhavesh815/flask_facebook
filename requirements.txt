@@ -1,0 +1,9 @@
+### requirements.txt ###
+flask
+flask_sqlalchemy
+flask_login
+flask_wtf
+flask_mail
+itsdangerous
+werkzeug
+opencv-python

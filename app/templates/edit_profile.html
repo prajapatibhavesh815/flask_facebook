@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile - Social Connect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <style>
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #1c1e21;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="tel"],
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dddfe2;
+            border-radius: 6px;
+            font-size: 15px;
+            color: #1c1e21;
+        }
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        .photo-section {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .photo-preview {
+            flex: 1;
+            text-align: center;
+        }
+        .current-profile-image {
+            width: 168px;
+            height: 168px;
+            border-radius: 50%;
+            margin: 10px auto;
+            object-fit: cover;
+            border: 1px solid #dddfe2;
+        }
+        .current-cover-image {
+            width: 100%;
+            height: 200px;
+            border-radius: 8px;
+            margin: 10px 0;
+            object-fit: cover;
+            border: 1px solid #dddfe2;
+        }
+        .photo-input {
+            margin-top: 10px;
+        }
+        .submit-button {
+            background: #1877f2;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+        .submit-button:hover {
+            background: #166fe5;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #1877f2;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .section-title {
+            font-size: 20px;
+            color: #1c1e21;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #dddfe2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="section-title">Edit Profile</h1>
+        
+        <form method="POST" enctype="multipart/form-data">
+            <div class="photo-section">
+                <div class="photo-preview">
+                    <h3>Profile Picture</h3>
+                    <img src="{{ url_for('static', filename='profile_pics/' + user.profile_image) }}" alt="Current Profile Picture" class="current-profile-image">
+                    <div class="photo-input">
+                        <input type="file" name="profile_picture" accept="image/*">
+                    </div>
+                </div>
+                
+                <div class="photo-preview">
+                    <h3>Cover Photo</h3>
+                    <img src="{{ url_for('static', filename='profile_pics/' + user.cover_image) }}" alt="Current Cover Photo" class="current-cover-image">
+                    <div class="photo-input">
+                        <input type="file" name="cover_photo" accept="image/*">
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="section-title">Personal Information</h2>
+            
+            <div class="form-group">
+                <label>First Name</label>
+                <input type="text" name="firstname" value="{{ user.firstname }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" name="lastname" value="{{ user.lastname }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Bio</label>
+                <textarea name="bio" placeholder="Write something about yourself">{{ user.bio }}</textarea>
+            </div>
+
+            <h2 class="section-title">Contact Information</h2>
+
+            <div class="form-group">
+                <label>Mobile Number</label>
+                <input type="tel" name="mobile_number" value="{{ user.mobile_number }}">
+            </div>
+
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" name="location" value="{{ user.location }}" placeholder="Where do you live?">
+            </div>
+
+            <div class="form-group">
+                <label>Website</label>
+                <input type="text" name="website" value="{{ user.website }}" placeholder="Your website URL">
+            </div>
+
+            <button type="submit" class="submit-button">Save Changes</button>
+        </form>
+        
+        <a href="{{ url_for('main.profile') }}" class="back-link">← Back to Profile</a>
+    </div>
+</body>
+</html>

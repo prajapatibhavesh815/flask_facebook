@@ -1,0 +1,8 @@
+/venv
+/__pycache__/
+/instance
+/.env
+app/static/post_media/
+"app/static/post_media/*.mp4" 
+"app/static/post_media/*.mp4" 
+*.mp4
